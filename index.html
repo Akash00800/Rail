@@ -67,7 +67,8 @@ input,select{width:100%;font:inherit;padding:10px;border:1px solid var(--line);b
 const KEY = 'kestrel_demo_v1';
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const STOPS = ['Northport', 'Eastvale', 'Pinecrest', 'Lakeside Central', 'Stonebridge', 'Marlow Heights', 'Harbor Point', 'Glenmoor'];
+const STOPS = ['Northport', 'Eastvale', 'Pinecrest', 'Lakeside Central', 'Stonebridge', 'Marlow Heights', 'Harbor Point', 'Glenmoor', 'ERNAKULAM JN.', 'CHIRAYINKEEZH'];
+const ROUTE = ['ERNAKULAM JN.', 'CHIRAYINKEEZH'];   // the only stops offered on New Booking
 const TYPES = ['Single', 'Return', 'Day pass'];
 
 function day(offset) { const d = new Date(); d.setDate(d.getDate() + offset); return d.toISOString().slice(0, 10); }
@@ -137,10 +138,10 @@ function again(id) {
 
 function book() {
   $('#title').textContent = 'New Booking';
-  const opts = (sel) => STOPS.map(s => `<option ${s === sel ? 'selected' : ''}>${s}</option>`).join('');
+  const opts = (sel) => ROUTE.map(s => `<option ${s === sel ? 'selected' : ''}>${s}</option>`).join('');
   $('#app').innerHTML = `<div class="card">
-    <label>From</label><select id="f">${opts(STOPS[0])}</select>
-    <label>To</label><select id="t">${opts(STOPS[3])}</select>
+    <label>From</label><select id="f">${opts(ROUTE[0])}</select>
+    <label>To</label><select id="t">${opts(ROUTE[1])}</select>
     <button class="btn" onclick="makeBooking()">Add booking</button></div>`;
 }
 function makeBooking() {
