@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#4338ca">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg">
-<title>Kestrel Lines (UI demo)</title>
+<title>RailOne</title>
 <style>
 :root{--brand:#4338ca;--accent:#f59e0b;--bg:#f5f5fb;--line:#d9d9ec;--muted:#6b7085}
 *{box-sizing:border-box}
@@ -55,6 +55,7 @@ input,select{width:100%;font:inherit;padding:10px;border:1px solid var(--line);b
 <header>
   <button class="iconbtn" id="back" onclick="go('list')">&#8592;</button>
   <h1 id="title">My Bookings</h1>
+  <button class="iconbtn plain" id="add" onclick="go('book')" title="New booking">+</button>
   <button class="iconbtn plain" id="sort" onclick="toggleSort()" title="Sort">&#8645;</button>
 </header>
 <div class="demo">Kestrel Lines is a fictional brand for a UI demo. Nothing here is a valid ticket.</div>
@@ -89,6 +90,7 @@ function go(v, id) {
   view = v; sel = id ? db.items.find(i => i.id === id) : sel;
   $('#back').classList.toggle('hidden', v === 'list');
   $('#sort').classList.toggle('hidden', v !== 'list');
+  $('#add').classList.toggle('hidden', v !== 'list');
   $('#tabs').classList.toggle('hidden', v !== 'list');
   ({ list, detail, book }[v])();
   $('#app').scrollTop = 0;
@@ -100,8 +102,7 @@ function list() {
   const rows = db.items.filter(i => tab === 'all' || i.status === tab)
     .sort((a, b) => db.sortDesc ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date));
   const label = TABS.find(t => t[0] === tab)[1];
-  $('#app').innerHTML = `<div class="sub"><span>${label} (${rows.length})</span>
-    <button class="iconbtn plain" style="color:var(--accent);border:0" onclick="go('book')" title="New booking">+</button></div>` +
+  $('#app').innerHTML = `<div class="sub"><span>${label} (${rows.length})</span></div>` +
     (rows.length ? rows.map(card).join('') : '<div class="empty">No bookings here.</div>');
 }
 function card(i) {
@@ -140,17 +141,13 @@ function book() {
   $('#app').innerHTML = `<div class="card">
     <label>From</label><select id="f">${opts(STOPS[0])}</select>
     <label>To</label><select id="t">${opts(STOPS[3])}</select>
-    <label>Ticket type</label><select id="ty">${TYPES.map(t => `<option>${t}</option>`).join('')}</select>
-    <label>Travel date</label><input type="date" id="d" value="${day(1)}">
-    <label>Passengers</label><input type="number" id="p" min="1" max="6" value="1">
     <button class="btn" onclick="makeBooking()">Add booking</button></div>`;
 }
 function makeBooking() {
   const f = $('#f').value, t = $('#t').value;
   if (f === t) return alert('Pick two different stops.');
-  const p = Math.min(6, Math.max(1, parseInt($('#p').value, 10) || 1));
   const km = 10 + ((STOPS.indexOf(f) * 17 + STOPS.indexOf(t) * 31) % 120);   // made-up distance
-  db.items.push({ id: 'b' + Date.now(), ref: ref(), type: $('#ty').value, from: f, to: t, km, date: $('#d').value || day(1), fare: Math.round(km * 2.5), pax: p, status: 'upcoming' });
+  db.items.push({ id: 'b' + Date.now(), ref: ref(), type: TYPES[0], from: f, to: t, km, date: day(1), fare: Math.round(km * 2.5), pax: 1, status: 'upcoming' });
   save(); tab = 'upcoming'; go('list');
 }
 

@@ -1,6 +1,6 @@
 {
-  "name": "Kestrel Lines Demo",
-  "short_name": "Kestrel",
+  "name": "RailOne",
+  "short_name": "RailOne",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
