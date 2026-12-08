@@ -35,6 +35,12 @@ main{flex:1;overflow:auto;padding:14px}
 .acts{display:flex;align-items:center}
 .acts button{flex:1;background:none;border:0;color:#1a56db;font:600 16px inherit;padding:14px 0;cursor:pointer}
 .acts i{width:1px;height:22px;background:var(--line)}
+.ticket{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.ticket.sel{background:#eef0ff;box-shadow:0 0 0 3px var(--brand)}
+#selbar{display:flex;align-items:center;gap:8px;background:#fff;border-top:2px solid var(--line);padding:10px 14px}
+#selbar span{flex:1;font-weight:600}
+#selbar button{border:0;border-radius:10px;padding:10px 16px;font:600 15px inherit;cursor:pointer}
+#selbar .no{background:#e3e3f3;color:#17181f}#selbar .yes{background:#b91c1c;color:#fff}
 .status{font-size:12px;font-weight:600;padding:3px 10px;border-radius:99px}
 .s-upcoming{background:#e0defa;color:#4338ca}.s-completed{background:#dcfce7;color:#166534}.s-cancelled{background:#fee2e2;color:#991b1b}
 nav{display:flex;gap:6px;background:#e8f0ff;border-top:2px solid var(--line);padding:8px;padding-bottom:max(8px,env(safe-area-inset-bottom))}
@@ -60,6 +66,7 @@ input,select{width:100%;font:inherit;padding:10px;border:1px solid var(--line);b
 </header>
 <div class="demo">UI demo, not affiliated with any railway. Nothing here is a valid ticket.</div>
 <main id="app"></main>
+<div id="selbar" class="hidden"><span id="selcount"></span><button class="no" onclick="clearSel()">Cancel</button><button class="yes" onclick="delSelected()">Delete</button></div>
 <nav id="tabs"></nav>
 
 <script>
@@ -71,7 +78,7 @@ const STOPS = ['Northport', 'Eastvale', 'Pinecrest', 'Lakeside Central', 'Stoneb
 const ROUTE = ['ERNAKULAM JN.', 'CHIRAYINKEEZH'];   // the only stops offered on New Booking
 const TYPES = ['Single', 'Return', 'Day pass'];
 
-function day(offset) { const d = new Date(); d.setDate(d.getDate() + offset); return d.toISOString().slice(0, 10); }
+function day(offset) { const d = new Date(); d.setDate(d.getDate() + offset); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }   // local date, not UTC
 function ref() { return 'KL-' + Math.random().toString(36).slice(2, 8).toUpperCase(); }
 function seed() {
   return { sortDesc: true, items: [
@@ -88,18 +95,20 @@ const TABS = [['upcoming', 'Upcoming'], ['completed', 'Completed'], ['cancelled'
 const fmtDate = s => new Date(s + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: '2-digit' });
 
 function go(v, id) {
+  if (v !== 'list') picked.clear();
   view = v; sel = id ? db.items.find(i => i.id === id) : sel;
   $('#back').classList.toggle('hidden', v === 'list');
   $('#sort').classList.toggle('hidden', v !== 'list');
   $('#add').classList.toggle('hidden', v !== 'list');
   $('#tabs').classList.toggle('hidden', v !== 'list');
+  showSelbar();
   ({ list, detail, book }[v])();
   $('#app').scrollTop = 0;
 }
 
 function list() {
   $('#title').textContent = 'My Bookings';
-  $('#tabs').innerHTML = TABS.map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" onclick="tab='${k}';go('list')">${l}</button>`).join('');
+  $('#tabs').innerHTML = TABS.map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" onclick="tab='${k}';clearSel()">${l}</button>`).join('');
   const rows = db.items.filter(i => tab === 'all' || i.status === tab)
     .sort((a, b) => db.sortDesc ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date));
   const label = TABS.find(t => t[0] === tab)[1];
@@ -107,7 +116,7 @@ function list() {
     (rows.length ? rows.map(card).join('') : '<div class="empty">No bookings here.</div>');
 }
 function card(i) {
-  return `<div class="ticket">
+  return `<div class="ticket${picked.has(i.id) ? ' sel' : ''}" data-id="${i.id}">
     <div class="top"><span class="pill">${esc(i.type)}</span><span class="ref">REF: <b>${esc(i.ref)}</b></span></div>
     <div class="meta"><div><small>Ticket type</small><b>${esc(i.type.toUpperCase())}</b></div><div><small>Travel date</small><b>${fmtDate(i.date)}</b></div></div>
     <div class="route"><b>${esc(i.from)}</b><span>&mdash; ${i.km} km &mdash;</span><b>${esc(i.to)}</b></div>
@@ -115,6 +124,38 @@ function card(i) {
     <div class="acts"><button onclick="again('${i.id}')">Book Again</button><i></i><button onclick="go('detail','${i.id}')">View Details</button></div>
   </div>`;
 }
+// --- press and hold a ticket to select it; then tap to add/remove more ---
+const picked = new Set();
+let holdTimer = null, holdXY = null, justHeld = false;
+function showSelbar() {
+  const on = view === 'list' && picked.size > 0;
+  $('#selbar').classList.toggle('hidden', !on);
+  $('#selcount').textContent = picked.size + ' selected';
+}
+function togglePick(id) { picked.has(id) ? picked.delete(id) : picked.add(id); list(); showSelbar(); }
+function clearSel() { picked.clear(); go('list'); }
+function delSelected() {
+  const n = picked.size; if (!n) return;
+  if (!confirm(`Delete ${n} ticket${n > 1 ? 's' : ''}? This cannot be undone.`)) return;
+  db.items = db.items.filter(i => !picked.has(i.id)); save(); clearSel();
+}
+const app = $('#app');
+const stopHold = () => { clearTimeout(holdTimer); holdTimer = null; };
+app.addEventListener('pointerdown', e => {
+  justHeld = false;
+  const t = e.target.closest('.ticket'); if (!t || view !== 'list') return;
+  holdXY = [e.clientX, e.clientY];
+  holdTimer = setTimeout(() => { holdTimer = null; justHeld = true; if (navigator.vibrate) navigator.vibrate(30); togglePick(t.dataset.id); }, 500);
+});
+app.addEventListener('pointermove', e => { if (holdTimer && Math.hypot(e.clientX - holdXY[0], e.clientY - holdXY[1]) > 10) stopHold(); });
+['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => app.addEventListener(ev, stopHold));
+app.addEventListener('contextmenu', e => { if (e.target.closest('.ticket')) e.preventDefault(); });
+app.addEventListener('click', e => {   // capture: runs before the ticket's own buttons
+  const t = e.target.closest('.ticket');
+  if (justHeld) { justHeld = false; e.preventDefault(); e.stopPropagation(); return; }
+  if (t && picked.size) { e.preventDefault(); e.stopPropagation(); togglePick(t.dataset.id); }
+}, true);
+
 function toggleSort() { db.sortDesc = !db.sortDesc; save(); list(); }
 
 function detail() {
@@ -129,10 +170,10 @@ function detail() {
     <button class="btn sec" onclick="delB('${i.id}')">Delete from list</button>`;
 }
 function cancelB(id) { if (!confirm('Cancel this booking?')) return; db.items.find(i => i.id === id).status = 'cancelled'; save(); tab = 'cancelled'; go('list'); }
-function delB(id) { if (!confirm('Delete this entry?')) return; db.items = db.items.filter(i => i.id !== id); save(); go('list'); }
+function delB(id) { if (!confirm('Delete this ticket? This cannot be undone.')) return; db.items = db.items.filter(i => i.id !== id); save(); go('list'); }
 function again(id) {
   const o = db.items.find(i => i.id === id);
-  db.items.push({ ...o, id: 'b' + Date.now(), ref: ref(), date: day(1), status: 'upcoming' });
+  db.items.push({ ...o, id: 'b' + Date.now(), ref: ref(), date: day(0), status: 'upcoming' });
   save(); tab = 'upcoming'; go('list');
 }
 
@@ -148,7 +189,7 @@ function makeBooking() {
   const f = $('#f').value, t = $('#t').value;
   if (f === t) return alert('Pick two different stops.');
   const km = 10 + ((STOPS.indexOf(f) * 17 + STOPS.indexOf(t) * 31) % 120);   // made-up distance
-  db.items.push({ id: 'b' + Date.now(), ref: ref(), type: TYPES[0], from: f, to: t, km, date: day(1), fare: Math.round(km * 2.5), pax: 1, status: 'upcoming' });
+  db.items.push({ id: 'b' + Date.now(), ref: ref(), type: TYPES[0], from: f, to: t, km, date: day(0), fare: Math.round(km * 2.5), pax: 1, status: 'upcoming' });
   save(); tab = 'upcoming'; go('list');
 }
 
