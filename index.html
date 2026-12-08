@@ -76,13 +76,13 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const STOPS = ['Northport', 'Eastvale', 'Pinecrest', 'Lakeside Central', 'Stonebridge', 'Marlow Heights', 'Harbor Point', 'Glenmoor', 'ERNAKULAM JN.', 'CHIRAYINKEEZH'];
 const ROUTE = ['ERNAKULAM JN.', 'CHIRAYINKEEZH'];   // the only stops offered on New Booking
-const TYPES = ['Single', 'Return', 'Day pass'];
+const TYPES = ['Unreserved', 'Return', 'Day pass'];
 
 function day(offset) { const d = new Date(); d.setDate(d.getDate() + offset); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }   // local date, not UTC
 function ref() { return 'KL-' + Math.random().toString(36).slice(2, 8).toUpperCase(); }
 function seed() {
   return { sortDesc: true, items: [
-    { id: 'a1', ref: 'KL-DEMO01', type: 'Single', from: 'Northport', to: 'Lakeside Central', km: 48, date: day(1), fare: 120, pax: 1, status: 'upcoming' },
+    { id: 'a1', ref: 'KL-DEMO01', type: 'Unreserved', from: 'Northport', to: 'Lakeside Central', km: 48, date: day(1), fare: 120, pax: 1, status: 'upcoming' },
     { id: 'a2', ref: 'KL-DEMO02', type: 'Return', from: 'Eastvale', to: 'Harbor Point', km: 112, date: day(-9), fare: 340, pax: 2, status: 'completed' },
     { id: 'a3', ref: 'KL-DEMO03', type: 'Day pass', from: 'Pinecrest', to: 'Glenmoor', km: 27, date: day(-20), fare: 60, pax: 1, status: 'cancelled' }
   ] };
@@ -117,8 +117,8 @@ function list() {
 }
 function card(i) {
   return `<div class="ticket${picked.has(i.id) ? ' sel' : ''}" data-id="${i.id}">
-    <div class="top"><span class="pill">${esc(i.type)}</span><span class="ref">REF: <b>${esc(i.ref)}</b></span></div>
-    <div class="meta"><div><small>Ticket type</small><b>${esc(i.type.toUpperCase())}</b></div><div><small>Travel date</small><b>${fmtDate(i.date)}</b></div></div>
+    <div class="top"><span class="pill">${esc(i.type)}</span><span class="ref">UTS: <b>${esc(i.ref)}</b></span></div>
+    <div class="meta"><div><small>Ticket type</small><b>${esc(i.type.toUpperCase())}</b></div><div><small>Booking date</small><b>${fmtDate(i.date)}</b></div></div>
     <div class="route"><b>${esc(i.from)}</b><span>&mdash; ${i.km} km &mdash;</span><b>${esc(i.to)}</b></div>
     <div class="cut"></div>
     <div class="acts"><button onclick="again('${i.id}')">Book Again</button><i></i><button onclick="go('detail','${i.id}')">View Details</button></div>
@@ -163,7 +163,7 @@ function detail() {
   const kv = (k, v) => `<div class="kv"><span>${k}</span><b>${v}</b></div>`;
   $('#app').innerHTML = `<div class="card"><div class="top"><b>${esc(i.ref)}</b><span class="status s-${i.status}">${i.status}</span></div>
     ${kv('From', esc(i.from))}${kv('To', esc(i.to))}${kv('Distance', i.km + ' km')}${kv('Ticket type', esc(i.type))}
-    ${kv('Travel date', fmtDate(i.date))}${kv('Passengers', i.pax)}${kv('Fare', '\u20B9' + (i.fare * i.pax).toFixed(2))}</div>
+    ${kv('Booking date', fmtDate(i.date))}${kv('Passengers', i.pax)}${kv('Fare', '\u20B9' + (i.fare * i.pax).toFixed(2))}</div>
     <div class="card" style="font-size:13px;color:var(--muted)">Sample data for a UI demo. This screen carries no barcode or QR code and cannot be used to travel.</div>
     <button class="btn" onclick="again('${i.id}')">Book Again</button>
     ${i.status === 'upcoming' ? `<button class="btn red" onclick="cancelB('${i.id}')">Cancel booking</button>` : ''}
