@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#4338ca">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg">
-<title>RailOne</title>
+<title>Rail Note</title>
 <style>
 :root{--brand:#4338ca;--accent:#f59e0b;--bg:#f5f5fb;--line:#d9d9ec;--muted:#6b7085}
 *{box-sizing:border-box}
@@ -76,19 +76,21 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const STOPS = ['Northport', 'Eastvale', 'Pinecrest', 'Lakeside Central', 'Stonebridge', 'Marlow Heights', 'Harbor Point', 'Glenmoor', 'ERNAKULAM JN.', 'CHIRAYINKEEZH'];
 const ROUTE = ['ERNAKULAM JN.', 'CHIRAYINKEEZH'];   // the only stops offered on New Booking
-const TYPES = ['Unreserved', 'Return', 'Day pass'];
+const TYPES = ['Furiosa', 'Return', 'Day pass'];
 
 function day(offset) { const d = new Date(); d.setDate(d.getDate() + offset); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }   // local date, not UTC
 function ref() { return 'KL-' + Math.random().toString(36).slice(2, 8).toUpperCase(); }
 function seed() {
   return { sortDesc: true, items: [
-    { id: 'a1', ref: 'KL-DEMO01', type: 'Unreserved', from: 'Northport', to: 'Lakeside Central', km: 48, date: day(1), fare: 120, pax: 1, status: 'upcoming' },
+    { id: 'a1', ref: 'KL-DEMO01', type: 'Furiosa', from: 'Northport', to: 'Lakeside Central', km: 48, date: day(1), fare: 120, pax: 1, status: 'upcoming' },
     { id: 'a2', ref: 'KL-DEMO02', type: 'Return', from: 'Eastvale', to: 'Harbor Point', km: 112, date: day(-9), fare: 340, pax: 2, status: 'completed' },
     { id: 'a3', ref: 'KL-DEMO03', type: 'Day pass', from: 'Pinecrest', to: 'Glenmoor', km: 27, date: day(-20), fare: 60, pax: 1, status: 'cancelled' }
   ] };
 }
 let db = (() => { try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && d.items) return d; } catch (e) {} return seed(); })();
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {} };
+// rename the old ticket type on tickets saved before the change
+if (db.items.some(i => i.type === 'Unreserved')) { db.items.forEach(i => { if (i.type === 'Unreserved') i.type = TYPES[0]; }); save(); }
 
 let tab = 'upcoming', view = 'list', sel = null;
 const TABS = [['upcoming', 'Upcoming'], ['completed', 'Completed'], ['cancelled', 'Cancelled'], ['all', 'All']];
