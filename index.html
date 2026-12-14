@@ -18,14 +18,15 @@ header h1{flex:1;font-size:19px;margin:0}
 .iconbtn.plain{border:0}
 .demo{background:#fef3c7;color:#78350f;font-size:12px;text-align:center;padding:6px 10px}
 main{flex:1;overflow:auto;padding:14px}
-.sub{display:flex;justify-content:space-between;align-items:center;color:var(--accent);font-weight:600;margin-bottom:10px}
+.sub{position:relative;display:flex;justify-content:center;align-items:center;min-height:36px;color:var(--accent);font-weight:600;margin-bottom:10px}
+.refresh{position:absolute;right:0;top:50%;transform:translateY(-50%);width:36px;height:36px;display:flex;align-items:center;justify-content:center;background:#fff;border:0;border-radius:50%;padding:0;cursor:pointer}
+.refresh svg{width:22px;height:22px;display:block}
 .ticket{position:relative;background:#fff;border:1.5px solid var(--accent);border-radius:14px;padding:14px 16px 0;margin-bottom:14px}
 .ticket:before,.ticket:after{content:"";position:absolute;top:98px;width:22px;height:22px;background:var(--bg);border:1.5px solid var(--accent);border-radius:50%}
 .ticket:before{left:-13px;clip-path:inset(0 0 0 50%)}
 .ticket:after{right:-13px;clip-path:inset(0 50% 0 0)}
 .top{display:flex;justify-content:space-between;align-items:center}
-.pill{background:#e0defa;color:#4338ca;font-weight:600;padding:5px 12px;border-radius:10px;font-size:13px}
-.ref{color:var(--muted);font-size:13px}.ref b{color:#17181f}
+.pill{display:inline-flex;align-items:center;justify-content:center;background:#EBDCF2;color:#B56BCB;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-weight:700;font-size:13px;line-height:1;padding:6px 14px;border-radius:20px;border:0;box-shadow:none}.ref{color:var(--muted);font-size:13px}.ref b{color:#17181f}
 .meta{display:flex;justify-content:space-between;margin-top:12px}
 .meta small{display:block;color:var(--muted);font-size:12px}
 .meta div:last-child{text-align:right}
@@ -44,17 +45,42 @@ main{flex:1;overflow:auto;padding:14px}
 .status{font-size:12px;font-weight:600;padding:3px 10px;border-radius:99px}
 .s-upcoming{background:#e0defa;color:#4338ca}.s-completed{background:#dcfce7;color:#166534}.s-cancelled{background:#fee2e2;color:#991b1b}
 nav{display:flex;gap:6px;background:#e8f0ff;border-top:2px solid var(--line);padding:8px;padding-bottom:max(8px,env(safe-area-inset-bottom))}
-nav button{flex:1;border:0;border-radius:10px;background:#dde3f0;color:var(--muted);padding:10px 4px;font:inherit;font-size:13px;cursor:pointer}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;border-radius:10px;background:#dde3f0;color:var(--muted);padding:10px 4px;font:inherit;font-size:13px;cursor:pointer}
+nav button svg{width:26px;height:26px;display:block}
 nav button.on{background:#fff;color:var(--accent);font-weight:700}
 .card{background:#fff;border-radius:12px;padding:14px;margin-bottom:12px}
 .kv{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #eee}
 .kv:last-child{border:0}.kv span{color:var(--muted)}
+/* ticket details card */
+.tk{position:relative;background:#f3f4f6;border-top:10px solid #f8d7e3;border-bottom:10px solid #f8d7e3;border-radius:16px;margin-bottom:14px}
+.tk-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 18px 6px}
+.tk-head .ref{font-size:13px;color:var(--muted)}.tk-head .ref b{display:block;font-size:16px;color:#17181f;letter-spacing:.5px}
+.tk-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px;padding:12px 18px 18px}
+.tk-grid small{display:block;font-size:12px;color:var(--muted);margin-bottom:2px}
+.tk-grid b{font-size:15px;word-break:break-word}
+.tk-grid .wide{grid-column:1/-1}
+.tk-grid > div:nth-child(even){text-align:right}
+.tk-grid .fare b{font-size:15px;color:#000000}
+.tk-route{display:flex;align-items:center;gap:10px;margin:0 18px 18px;padding:12px 14px;background:#fff;border-radius:12px;font-weight:700;font-size:14px}
+.tk-route svg{width:22px;height:22px;flex:none}
+.tk-route .arr{color:var(--muted);font-weight:400}
+.tk-stub{position:relative;border-top:1.5px dashed #c9cbd3;margin:0 18px}
+.tk-stub:before,.tk-stub:after{content:"";position:absolute;top:-12px;width:22px;height:22px;border-radius:50%;background:var(--bg)}
+.tk-stub:before{left:-30px}.tk-stub:after{right:-30px}
+.tk-note{padding:14px 18px 16px;font-size:12px;color:var(--muted);text-align:center}
 label{display:block;font-size:12px;color:var(--muted);margin:10px 0 3px}
 input,select{width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fff}
 .btn{display:block;width:100%;border:0;border-radius:10px;padding:13px;background:var(--brand);color:#fff;font:600 16px inherit;margin-top:10px;cursor:pointer}
 .btn.sec{background:#e3e3f3;color:#17181f}.btn.red{background:#b91c1c}
 .empty{text-align:center;color:var(--muted);margin-top:60px}
 .hidden{display:none!important}
+.card-top-box {
+  background-color: #111827;
+  color: #ffffff;
+  border-radius: 8px 8px 0 0;
+  padding: 16px;
+  text-align: center;
+}
 </style>
 </head>
 <body>
@@ -64,7 +90,6 @@ input,select{width:100%;font:inherit;padding:10px;border:1px solid var(--line);b
   <button class="iconbtn plain" id="add" onclick="go('book')" title="New booking">+</button>
   <button class="iconbtn plain" id="sort" onclick="toggleSort()" title="Sort">&#8645;</button>
 </header>
-<div class="demo">UI demo, not affiliated with any railway. Nothing here is a valid ticket.</div>
 <main id="app"></main>
 <div id="selbar" class="hidden"><span id="selcount"></span><button class="no" onclick="clearSel()">Cancel</button><button class="yes" onclick="delSelected()">Delete</button></div>
 <nav id="tabs"></nav>
@@ -87,12 +112,21 @@ function seed() {
     { id: 'a3', ref: 'KL-DEMO03', type: 'Day pass', from: 'Pinecrest', to: 'Glenmoor', km: 27, date: day(-20), fare: 60, pax: 1, status: 'cancelled' }
   ] };
 }
-let db = (() => { try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && d.items) return d; } catch (e) {} return seed(); })();
+const load = () => { try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && d.items) return d; } catch (e) {} return seed(); };
+let db = load();
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {} };
 // rename the old ticket type on tickets saved before the change
 if (db.items.some(i => i.type === 'Unreserved')) { db.items.forEach(i => { if (i.type === 'Unreserved') i.type = TYPES[0]; }); save(); }
 
 let tab = 'upcoming', view = 'list', sel = null;
+// flat wallet icon shown above every bottom tab label
+const WALLET = `<svg viewBox="0 0 32 32" aria-hidden="true" fill="#FFC94A" stroke="#111111" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M7 10 21 5l3 5"/>
+  <rect x="3" y="10" width="26" height="17" rx="4"/>
+  <rect x="20" y="15" width="9" height="7" rx="2"/>
+  <circle cx="24" cy="18.5" r="1.2" fill="#111111" stroke="none"/>
+  <path d="M8 16h7M8 21h5" fill="none"/>
+</svg>`;
 const TABS = [['upcoming', 'Upcoming'], ['completed', 'Completed'], ['cancelled', 'Cancelled'], ['all', 'All']];
 const fmtDate = s => new Date(s + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: '2-digit' });
 
@@ -110,17 +144,17 @@ function go(v, id) {
 
 function list() {
   $('#title').textContent = 'My Bookings';
-  $('#tabs').innerHTML = TABS.map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" onclick="tab='${k}';clearSel()">${l}</button>`).join('');
+  $('#tabs').innerHTML = TABS.map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" onclick="tab='${k}';clearSel()">${WALLET}${l}</button>`).join('');
   const rows = db.items.filter(i => tab === 'all' || i.status === tab)
     .sort((a, b) => db.sortDesc ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date));
   const label = TABS.find(t => t[0] === tab)[1];
-  $('#app').innerHTML = `<div class="sub"><span>${label} (${rows.length})</span></div>` +
+  $('#app').innerHTML = `<div class="sub"><span>${label} (${rows.length})</span><button class="refresh" onclick="refresh()" title="Refresh" aria-label="Refresh">${REFRESH}</button></div>` +
     (rows.length ? rows.map(card).join('') : '<div class="empty">No bookings here.</div>');
 }
 function card(i) {
   return `<div class="ticket${picked.has(i.id) ? ' sel' : ''}" data-id="${i.id}">
-    <div class="top"><span class="pill">${esc(i.type)}</span><span class="ref">UTS: <b>${esc(i.ref)}</b></span></div>
-    <div class="meta"><div><small>Ticket type</small><b>${esc(i.type.toUpperCase())}</b></div><div><small>Booking date</small><b>${fmtDate(i.date)}</b></div></div>
+    <div class="top"><span class="pill">Unreserved</span><span class="ref">UTS: <b>${esc(i.ref)}</b></span></div>
+    <div class="meta"><div><small>Train Types</small><b>Journey</b></div><div><small>Train Types</small><b>${fmtDate(i.date)}</b></div></div>
     <div class="route"><b>${esc(i.from)}</b><span>&mdash; ${i.km} km &mdash;</span><b>${esc(i.to)}</b></div>
     <div class="cut"></div>
     <div class="acts"><button onclick="again('${i.id}')">Book Again</button><i></i><button onclick="go('detail','${i.id}')">View Details</button></div>
@@ -158,15 +192,33 @@ app.addEventListener('click', e => {   // capture: runs before the ticket's own 
   if (t && picked.size) { e.preventDefault(); e.stopPropagation(); togglePick(t.dataset.id); }
 }, true);
 
+// refresh icon (top right of the list): re-reads saved tickets and redraws
+const REFRESH = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M20 12a8 8 0 0 0-14.3-4.9L4 9"/><path d="M4 4v5h5"/>
+  <path d="M4 12a8 8 0 0 0 14.3 4.9L20 15"/><path d="M20 20v-5h-5"/>
+</svg>`;
+function refresh() { db = load(); picked.clear(); go('list'); }
 function toggleSort() { db.sortDesc = !db.sortDesc; save(); list(); }
 
 function detail() {
   const i = sel; $('#title').textContent = 'Booking Details';
-  const kv = (k, v) => `<div class="kv"><span>${k}</span><b>${v}</b></div>`;
-  $('#app').innerHTML = `<div class="card"><div class="top"><b>${esc(i.ref)}</b><span class="status s-${i.status}">${i.status}</span></div>
-    ${kv('From', esc(i.from))}${kv('To', esc(i.to))}${kv('Distance', i.km + ' km')}${kv('Ticket type', esc(i.type))}
-    ${kv('Booking date', fmtDate(i.date))}${kv('Passengers', i.pax)}${kv('Fare', '\u20B9' + (i.fare * i.pax).toFixed(2))}</div>
-    <div class="card" style="font-size:13px;color:var(--muted)">Sample data for a UI demo. This screen carries no barcode or QR code and cannot be used to travel.</div>
+  const f = (k, v, cls = '') => `<div class="${cls}"><small>${k}</small><b>${v}</b></div>`;
+  $('#app').innerHTML = `<div class="tk">
+    <div class="card-top-box">
+      <!-- Your top content here -->
+      Header Content
+    </div>
+    <div class="tk-head"><span class="ref">Journey QR-Ticket<b>${esc(i.ref)}</b></span><span class="status s-${i.status}">${i.status}</span></div>
+    <div class="tk-grid">
+      ${f('Source', esc(i.from))}${f('Destination', esc(i.to))}
+      ${f('Distance', i.km + ' km')}${f('Passenger', i.pax)}
+      ${f('Ticket Type', fmtDate(i.date))}${f('Train Types', esc(i.type))}
+      ${f('Class', 'SECOND')}${f('Fare', '\u20B9' + (i.fare * i.pax).toFixed(2), 'fare')}
+    </div>
+    <div class="tk-route"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#4338ca" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h5c3 0 4 5 8 5h4"/><path d="M17 14.5l3 2.5-3 2.5"/><path d="M8 12c3 0 4-5 8-5h2" stroke-dasharray="1 3.5"/><path d="M17 4.5l3 2.5-3 2.5"/></svg>
+      <span>Via: KTYM</span></div>
+    <div class="tk-stub"></div>
+  </div>
     <button class="btn" onclick="again('${i.id}')">Book Again</button>
     ${i.status === 'upcoming' ? `<button class="btn red" onclick="cancelB('${i.id}')">Cancel booking</button>` : ''}
     <button class="btn sec" onclick="delB('${i.id}')">Delete from list</button>`;
@@ -183,14 +235,14 @@ function book() {
   $('#title').textContent = 'New Booking';
   const opts = (sel) => ROUTE.map(s => `<option ${s === sel ? 'selected' : ''}>${s}</option>`).join('');
   $('#app').innerHTML = `<div class="card">
-    <label>From</label><select id="f">${opts(ROUTE[0])}</select>
-    <label>To</label><select id="t">${opts(ROUTE[1])}</select>
+    <label>Source</label><select id="f">${opts(ROUTE[0])}</select>
+    <label>Destination</label><select id="t">${opts(ROUTE[1])}</select>
     <button class="btn" onclick="makeBooking()">Add booking</button></div>`;
 }
 function makeBooking() {
   const f = $('#f').value, t = $('#t').value;
   if (f === t) return alert('Pick two different stops.');
-  const km = 10 + ((STOPS.indexOf(f) * 17 + STOPS.indexOf(t) * 31) % 120);   // made-up distance
+  const km = 192;   // fixed distance for every new ticket
   db.items.push({ id: 'b' + Date.now(), ref: ref(), type: TYPES[0], from: f, to: t, km, date: day(0), fare: Math.round(km * 2.5), pax: 1, status: 'upcoming' });
   save(); tab = 'upcoming'; go('list');
 }
