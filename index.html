@@ -75,11 +75,167 @@ input,select{width:100%;font:inherit;padding:10px;border:1px solid var(--line);b
 .empty{text-align:center;color:var(--muted);margin-top:60px}
 .hidden{display:none!important}
 .card-top-box {
+  position: relative; /* Needed to position the lines inside */
   background-color: #111827;
   color: #ffffff;
   border-radius: 8px 8px 0 0;
-  padding: 16px;
+  padding: 8px 48px 16px; /* Extra left/right padding so content doesn't overlap the lines */
+  min-height: 180px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
   text-align: center;
+}
+
+/* Left dashed line */
+.card-top-box::before {
+  content: "";
+  position: absolute;
+  top: 12px;
+  bottom: 12px;
+  left: 32px;
+  width: 2px; /* Line thickness */
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.6) 0px,
+    rgba(255, 255, 255, 0.6) 8px, /* Dash length: 8px */
+    transparent 8px,
+    transparent 14px             /* Gap size: 6px (14px - 8px) */
+  );
+}
+
+/* Right dashed line */
+.card-top-box::after {
+  content: "";
+  position: absolute;
+  top: 12px;
+  bottom: 12px;
+  right: 32px;
+  width: 2px; /* Line thickness */
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.6) 0px,
+    rgba(255, 255, 255, 0.6) 8px, /* Dash length: 8px */
+    transparent 8px,
+    transparent 14px             /* Gap size: 6px (14px - 8px) */
+  );
+}
+.side-text {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%) rotate(180deg);
+  writing-mode: vertical-rl; /* Prints text downwards */
+  white-space: nowrap;        /* Forces text into a single vertical line */
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 15px;           /* Slightly smaller to fit the longer phrase */
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+.side-text.left {
+  left: 8px;
+}
+.side-text.right {
+  right: 8px;
+}
+
+.session-label {
+  font-size: 18px;
+  color: rgba(255, 255, 255, 0.7);
+  letter-spacing: 0.5px;
+  margin-top: 0px;
+  margin-bottom: 4px;
+}
+.session-timer {
+  font-size: 35px;
+  font-weight: 700;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  color: #ef4444;
+  margin-top: 4px;
+}
+.session-tagline {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.7);
+  letter-spacing: 0.5px;
+  margin-top: 1px;
+}
+.session-datetime {
+  font-size: 25px;
+  font-weight: 600;
+  color: #fbbf24; /* Amber / gold tone */
+  margin-top: 4px;
+}
+.session-label2 {
+  font-size: 15px;
+  color: rgba(255, 255, 255, 0.7);
+  letter-spacing: 0.5px;
+  margin-top: 4px;
+  margin-bottom: 4px;
+}
+.session-label3 {
+  font-size: 15px;
+  color: rgba(255, 255, 255, 0.7);
+  letter-spacing: 0.5px;
+  margin-top: 4px;
+  margin-bottom: 4px;
+}
+/* Bottom colored strip */
+.tk-footer-bar {
+  height: 10px;
+  background-color: #f8d7e3; /* Soft pink */
+  border-radius: 0 0 16px 16px;
+}
+
+/* Notched stub section */
+.tk-stub-wrapper {
+  position: relative;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  overflow: visible;
+}
+
+.tk-stub-line {
+  width: 100%;
+  border-top: 1.5px dashed #d1d5db;
+  margin: 0 16px;
+}
+
+/* Semi-circular side cutouts */
+.tk-stub-wrapper::before,
+.tk-stub-wrapper::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 18px;
+  background-color: var(--bg); /* Matches page background */
+  border-radius: 50%;
+}
+
+.tk-stub-wrapper::before {
+  left: -9px; /* Places half-circle on the left edge */
+}
+
+.tk-stub-wrapper::after {
+  right: -9px; /* Places half-circle on the right edge */
+}
+
+/* Footer note / disclaimer */
+.tk-sub-note {
+  padding: 8px 18px 16px;
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.tk-code-line {
+  padding: 0 18px 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #374151;
 }
 </style>
 </head>
@@ -129,6 +285,11 @@ const WALLET = `<svg viewBox="0 0 32 32" aria-hidden="true" fill="#FFC94A" strok
 </svg>`;
 const TABS = [['upcoming', 'Upcoming'], ['completed', 'Completed'], ['cancelled', 'Cancelled'], ['all', 'All']];
 const fmtDate = s => new Date(s + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: '2-digit' });
+const fmtDateTime = (s) => {
+  const d = new Date(s ? s + 'T12:00:00' : Date.now());
+  return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) +
+    ', ' + d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false });
+};
 
 function go(v, id) {
   if (v !== 'list') picked.clear();
@@ -200,13 +361,49 @@ const REFRESH = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke=
 function refresh() { db = load(); picked.clear(); go('list'); }
 function toggleSort() { db.sortDesc = !db.sortDesc; save(); list(); }
 
+let countdownInterval = null;
+
+function startSessionTimer(durationSeconds) {
+  if (countdownInterval) clearInterval(countdownInterval);
+
+  let remaining = durationSeconds;
+
+  const update = () => {
+    const el = document.getElementById('session-timer');
+    if (!el) {
+      clearInterval(countdownInterval);
+      return;
+    }
+
+    const m = String(Math.floor(remaining / 60)).padStart(2, '0');
+    const s = String(remaining % 60).padStart(2, '0');
+    el.textContent = `${m}:${s}`;
+
+    if (remaining <= 0) {
+      clearInterval(countdownInterval);
+    } else {
+      remaining--;
+    }
+  };
+
+  update();
+  countdownInterval = setInterval(update, 1000);
+}
+
 function detail() {
   const i = sel; $('#title').textContent = 'Booking Details';
   const f = (k, v, cls = '') => `<div class="${cls}"><small>${k}</small><b>${v}</b></div>`;
   $('#app').innerHTML = `<div class="tk">
     <div class="card-top-box">
-      <!-- Your top content here -->
-      Header Content
+      <span class="side-text left">INDIAN RAILWAYS</span>
+      <span class="side-text right">भारतीय रेल</span>
+      <div class="session-label">Dynamic preview will close in</div>
+      <div id="session-timer" class="session-timer">05:00</div>
+      <div class="session-tagline">Ticet Booking Date & Time</div>
+      <div class="session-datetime">${fmtDateTime(i.date)}</div>
+      <div class="session-label2">R22419</div>
+      <div class="session-label2">Ticket is Non-Transferable</div>
+
     </div>
     <div class="tk-head"><span class="ref">Journey QR-Ticket<b>${esc(i.ref)}</b></span><span class="status s-${i.status}">${i.status}</span></div>
     <div class="tk-grid">
@@ -215,13 +412,34 @@ function detail() {
       ${f('Ticket Type', fmtDate(i.date))}${f('Train Types', esc(i.type))}
       ${f('Class', 'SECOND')}${f('Fare', '\u20B9' + (i.fare * i.pax).toFixed(2), 'fare')}
     </div>
-    <div class="tk-route"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#4338ca" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h5c3 0 4 5 8 5h4"/><path d="M17 14.5l3 2.5-3 2.5"/><path d="M8 12c3 0 4-5 8-5h2" stroke-dasharray="1 3.5"/><path d="M17 4.5l3 2.5-3 2.5"/></svg>
-      <span>Via: KTYM</span></div>
-    <div class="tk-stub"></div>
+    <!-- Route section -->
+    <div class="tk-route">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#4338ca" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 12h5c3 0 4 5 8 5h4"/><path d="M17 14.5l3 2.5-3 2.5"/><path d="M8 12c3 0 4-5 8-5h2" stroke-dasharray="1 3.5"/><path d="M17 4.5l3 2.5-3 2.5"/>
+      </svg>
+      <span>Via: KTYM</span>
+    </div>
+
+    <!-- Reference code line -->
+    <div class="tk-code-line">REF:${esc(i.ref)}</div>
+
+    <!-- Notched stub divider -->
+    <div class="tk-stub-wrapper">
+      <div class="tk-stub-line"></div>
+    </div>
+
+    <!-- Generic disclaimer note -->
+    <div class="tk-sub-note">
+      *Sample preview for demonstration purposes only. Not valid for travel.
+    </div>
+
+    <!-- Bottom pink bar -->
+    <div class="tk-footer-bar"></div>
   </div>
-    <button class="btn" onclick="again('${i.id}')">Book Again</button>
-    ${i.status === 'upcoming' ? `<button class="btn red" onclick="cancelB('${i.id}')">Cancel booking</button>` : ''}
-    <button class="btn sec" onclick="delB('${i.id}')">Delete from list</button>`;
+  </div>`;
+
+    // Starts the 5-minute countdown immediately after rendering
+  startSessionTimer(300);
 }
 function cancelB(id) { if (!confirm('Cancel this booking?')) return; db.items.find(i => i.id === id).status = 'cancelled'; save(); tab = 'cancelled'; go('list'); }
 function delB(id) { if (!confirm('Delete this ticket? This cannot be undone.')) return; db.items = db.items.filter(i => i.id !== id); save(); go('list'); }
